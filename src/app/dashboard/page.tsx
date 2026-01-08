@@ -1,49 +1,22 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
-import type { Category } from '@/lib/types';
-import { VideoCard } from '@/components/dashboard/video-card';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import Link from 'next/link';
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { ChevronRight, Layers } from 'lucide-react';
 
-async function getDashboardData(userId: string) {
-  const supabase = createClient();
-
-  const { data: categoriesData, error: categoriesError } = await supabase
-    .from('categories')
-    .select('id, name');
-
-  if (categoriesError) throw new Error('Failed to fetch categories.');
-
-  const { data: videosData, error: videosError } = await supabase
-    .from('videos')
-    .select('*');
-
-  if (videosError) throw new Error('Failed to fetch videos.');
-
-  const { data: progressData, error: progressError } = await supabase
-    .from('user_video_progress')
-    .select('*')
-    .eq('user_id', userId);
+async function getCategories() {
+    const supabase = createClient();
+    const { data: categories, error } = await supabase
+        .from('categories')
+        .select('id, name, ( videos ( count ) )')
+        .order('name');
     
-  if (progressError) throw new Error('Failed to fetch user progress.');
-
-  const videosWithProgress = videosData.map(video => {
-    const progress = progressData.find(p => p.video_id === video.id);
-    return {
-      ...video,
-      progress_seconds: progress?.progress_seconds || 0,
-      is_completed: progress?.is_completed || false,
-    };
-  });
-
-  const categories: Category[] = categoriesData.map(category => ({
-    ...category,
-    videos: videosWithProgress.filter(video => video.category_id === category.id),
-  }));
-
-  return categories.filter(category => category.videos.length > 0);
+    if (error) {
+        console.error('Error fetching categories:', error);
+        return [];
+    }
+    return categories;
 }
-
 
 export default async function DashboardPage() {
   const supabase = createClient();
@@ -53,52 +26,49 @@ export default async function DashboardPage() {
     return redirect('/login');
   }
 
-  const categories = await getDashboardData(user.id);
-  
-  const { data: userProfile } = await supabase.from('users').select('is_subscribed').eq('id', user.id).single();
-  const isSubscribed = userProfile?.is_subscribed;
+  const categories = await getCategories();
 
   return (
     <div className="container mx-auto">
       <div className="mb-8 space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Dashboard</h1>
-        {isSubscribed ? (
-            <p className="text-muted-foreground">
-                Welcome back! Here are your cleaning courses.
-            </p>
-        ) : (
-            <Alert variant="destructive">
-                <AlertTitle>No Subscription</AlertTitle>
-                <AlertDescription>You do not have an active subscription. Please contact support.</AlertDescription>
-            </Alert>
-        )}
+        <h1 className="text-3xl font-bold tracking-tight font-headline">Categories</h1>
+        <p className="text-muted-foreground">
+            Choose a category to start your cleaning courses.
+        </p>
       </div>
       
-      <div className="space-y-8">
-        {categories.map(category => (
-          <section key={category.id}>
-            <h2 className="text-2xl font-semibold tracking-tight mb-4 font-headline">{category.name}</h2>
-            {category.videos.length > 0 ? (
-                <ScrollArea>
-                    <div className="flex space-x-4 pb-4">
-                        {category.videos.map(video => (
-                            <VideoCard key={video.id} video={video} />
-                        ))}
-                    </div>
-                    <ScrollBar orientation="horizontal" />
-                </ScrollArea>
-            ) : (
-              <p className="text-muted-foreground">No videos in this category yet.</p>
-            )}
-          </section>
-        ))}
-        {categories.length === 0 && (
-            <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                <h3 className="text-xl font-medium">No courses available</h3>
-                <p className="text-muted-foreground mt-2">Check back later for new content!</p>
-            </div>
-        )}
-      </div>
+      {categories.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {categories.map(category => (
+                <Link key={category.id} href={`/dashboard/category/${category.id}`} className="block">
+                    <Card className="h-full flex flex-col justify-between transition-transform transform hover:-translate-y-1 hover:shadow-xl">
+                        <CardHeader>
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                    <div className="p-3 rounded-lg bg-primary/20 text-primary">
+                                       <Layers className="w-6 h-6" />
+                                    </div>
+                                    <div>
+                                        <CardTitle className="text-lg font-semibold">{category.name}</CardTitle>
+                                        <CardDescription>
+                                            {/* @ts-ignore */}
+                                            {category.videos[0]?.count || 0} videos
+                                        </CardDescription>
+                                    </div>
+                                </div>
+                                <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                            </div>
+                        </CardHeader>
+                    </Card>
+                </Link>
+            ))}
+        </div>
+      ) : (
+        <div className="text-center py-16 border-2 border-dashed rounded-lg">
+            <h3 className="text-xl font-medium">No categories available</h3>
+            <p className="text-muted-foreground mt-2">Check back later for new content!</p>
+        </div>
+      )}
     </div>
   );
 }

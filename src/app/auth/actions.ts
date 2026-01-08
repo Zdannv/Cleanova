@@ -20,29 +20,13 @@ export async function login(prevState: any, formData: FormData) {
   const { email, password } = parsed.data
   const supabase = createClient()
 
-  const { error: authError, data: { user } } = await supabase.auth.signInWithPassword({
+  const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
   })
 
-  if (authError || !user) {
+  if (error) {
     return { error: 'Could not authenticate user. Please check your credentials.' }
-  }
-
-  const { data: userProfile, error: profileError } = await supabase
-    .from('users')
-    .select('is_subscribed')
-    .eq('id', user.id)
-    .single()
-
-  if (profileError || !userProfile) {
-    await supabase.auth.signOut();
-    return { error: 'Could not find user profile.' }
-  }
-
-  if (!userProfile.is_subscribed) {
-    await supabase.auth.signOut();
-    return { error: 'You do not have an active subscription. Please contact support.' }
   }
   
   redirect('/dashboard')

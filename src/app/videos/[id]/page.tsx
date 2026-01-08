@@ -50,9 +50,14 @@ export default async function VideoPage({ params }: { params: { id: string } }) 
         return redirect('/login');
     }
 
-    const { data: userProfile } = await supabase.from('users').select('is_subscribed').eq('id', user.id).single();
+    const { data: userProfile, error: profileError } = await supabase
+        .from('users')
+        .select('is_subscribed')
+        .eq('id', user.id)
+        .single();
 
-    if (!userProfile?.is_subscribed) {
+    if (profileError || !userProfile || !userProfile.is_subscribed) {
+        // Redirect to dashboard if user is not subscribed or profile not found
         return redirect('/dashboard');
     }
 

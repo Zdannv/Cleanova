@@ -11,7 +11,7 @@ export function VideoCard({ video }: { video: VideoWithProgress }) {
     ? (video.progress_seconds / video.duration_seconds) * 100
     : 0;
 
-  const isCompleted = video.is_completed || progressPercentage >= 100;
+  const isCompleted = video.is_completed;
 
   const thumbnailUrl = video.thumbnail_url && video.thumbnail_url.startsWith('http') 
     ? video.thumbnail_url 

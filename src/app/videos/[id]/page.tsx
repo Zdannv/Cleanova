@@ -5,8 +5,9 @@ import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { VideoSummary } from '@/components/videos/video-summary'
+import type { Video, UserVideoProgress } from '@/lib/types'
 
-async function getVideoData(videoId: string, userId: string) {
+async function getVideoData(videoId: string, userId: string): Promise<{ video: Video | null, progress: UserVideoProgress | null }> {
     const supabase = createClient();
 
     const { data: video, error: videoError } = await supabase
@@ -26,7 +27,7 @@ async function getVideoData(videoId: string, userId: string) {
         .eq('video_id', videoId)
         .single();
     
-    return { video, progress };
+    return { video, progress: progress || null };
 }
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
@@ -48,6 +49,7 @@ export default async function VideoPage({ params }: { params: { id: string } }) 
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) {
+        // This is a protected route, middleware should handle this, but as a fallback.
         return redirect('/login');
     }
 

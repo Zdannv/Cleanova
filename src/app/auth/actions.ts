@@ -31,7 +31,7 @@ export async function login(prevState: any, formData: FormData) {
 
   const { data: userProfile, error: profileError } = await supabase
     .from('users')
-    .select('is_subscribed, subscription_end_date')
+    .select('is_subscribed')
     .eq('id', user.id)
     .single()
 
@@ -41,8 +41,7 @@ export async function login(prevState: any, formData: FormData) {
     return { error: 'Could not find user profile.' }
   }
 
-  const isSubscribed = userProfile.is_subscribed &&
-    (userProfile.subscription_end_date ? new Date(userProfile.subscription_end_date) > new Date() : true);
+  const isSubscribed = userProfile.is_subscribed;
 
 
   if (!isSubscribed) {

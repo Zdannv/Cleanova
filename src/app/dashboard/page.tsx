@@ -55,23 +55,21 @@ export default async function DashboardPage() {
 
   const categories = await getDashboardData(user.id);
   
-  const { data: userProfile } = await supabase.from('users').select('subscription_end_date').eq('id', user.id).single();
-
-  const subscriptionEndDate = userProfile ? new Date(userProfile.subscription_end_date) : null;
-  const daysRemaining = subscriptionEndDate ? Math.ceil((subscriptionEndDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 0;
+  const { data: userProfile } = await supabase.from('users').select('is_subscribed').eq('id', user.id).single();
+  const isSubscribed = userProfile?.is_subscribed;
 
   return (
     <div className="container mx-auto">
       <div className="mb-8 space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline">Dashboard</h1>
-        {daysRemaining > 0 ? (
+        {isSubscribed ? (
             <p className="text-muted-foreground">
-                Welcome back! Here are your cleaning courses. You have {daysRemaining} days left on your subscription.
+                Welcome back! Here are your cleaning courses.
             </p>
         ) : (
             <Alert variant="destructive">
-                <AlertTitle>Subscription Expired</AlertTitle>
-                <AlertDescription>Your subscription has expired. Please contact support to renew.</AlertDescription>
+                <AlertTitle>No Subscription</AlertTitle>
+                <AlertDescription>You do not have an active subscription. Please contact support.</AlertDescription>
             </Alert>
         )}
       </div>

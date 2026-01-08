@@ -41,7 +41,9 @@ export async function login(prevState: any, formData: FormData) {
     return { error: 'Could not find user profile.' }
   }
 
-  const isSubscribed = userProfile.is_subscribed && new Date(userProfile.subscription_end_date) > new Date();
+  const isSubscribed = userProfile.is_subscribed &&
+    (userProfile.subscription_end_date ? new Date(userProfile.subscription_end_date) > new Date() : true);
+
 
   if (!isSubscribed) {
     await supabase.auth.signOut();

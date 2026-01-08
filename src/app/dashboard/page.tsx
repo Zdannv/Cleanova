@@ -4,18 +4,38 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ChevronRight, Layers } from 'lucide-react';
 
-async function getCategories() {
+type CategoryWithVideoCount = {
+    id: string;
+    name: string;
+    videos: { count: number }[];
+};
+
+async function getCategories(): Promise<CategoryWithVideoCount[]> {
     const supabase = createClient();
-    const { data: categories, error } = await supabase
+    // The previous query `videos(count)` was incorrect.
+    // The correct way to get a count of related items is to use a foreign table with an exclamation mark
+    // and specify the count. However, to keep it simple and robust, we'll use a slightly different approach.
+    // We will select `id` and `name` from categories, and for videos, we'll select `id` which Supabase
+    // can then count.
+    const { data, error } = await supabase
         .from('categories')
-        .select('id, name, ( videos ( count ) )')
+        .select('id, name, videos(id)')
         .order('name');
     
     if (error) {
         console.error('Error fetching categories:', error);
         return [];
     }
-    return categories;
+
+    // We need to shape the data to match what the component expects.
+    // The result from Supabase will be an array of categories, where each category has a `videos` array.
+    // We'll transform this into the `videos: [{ count: ... }]` structure.
+    const categoriesWithCount = data.map(category => ({
+        ...category,
+        videos: [{ count: category.videos.length }]
+    }));
+
+    return categoriesWithCount;
 }
 
 export default async function DashboardPage() {
@@ -51,7 +71,6 @@ export default async function DashboardPage() {
                                     <div>
                                         <CardTitle className="text-lg font-semibold">{category.name}</CardTitle>
                                         <CardDescription>
-                                            {/* @ts-ignore */}
                                             {category.videos[0]?.count || 0} videos
                                         </CardDescription>
                                     </div>

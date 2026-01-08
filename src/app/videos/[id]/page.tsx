@@ -4,6 +4,7 @@ import { VideoPlayer } from '@/components/videos/video-player'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { VideoSummary } from '@/components/videos/video-summary'
 
 async function getVideoData(videoId: string, userId: string) {
     const supabase = createClient();
@@ -73,6 +74,7 @@ export default async function VideoPage({ params }: { params: { id: string } }) 
                 <div className="space-y-4">
                     <h1 className="text-3xl font-bold font-headline">{video.title}</h1>
                     <p className="text-muted-foreground">{video.description}</p>
+                    <VideoSummary videoUrl={video.video_url} />
                 </div>
             </div>
         </div>

@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "cleansupplies-login",
+      "description": "Cleaning supplies on a clean background",
+      "imageUrl": "https://images.unsplash.com/photo-1664004924947-2a2b6fbefb8b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjbGVhbmluZyUyMHN1cHBsaWVzfGVufDB8fHx8MTc2NzgxMDAxN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cleaning supplies"
+    },
+    {
+      "id": "video-placeholder",
+      "description": "Placeholder for a video thumbnail",
+      "imageUrl": "https://images.unsplash.com/photo-1529257810470-ab6166367a96?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjbGVhbmluZyUyMHZpZGVvfGVufDB8fHx8MTc2NzgzOTk0MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cleaning video"
+    }
+  ]
 }

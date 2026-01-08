@@ -48,7 +48,7 @@ export function VideoCard({ video }: { video: VideoWithProgress }) {
           <div className="w-full">
             <Progress value={progressPercentage} className="h-2" />
             <p className="mt-1.5 text-xs text-muted-foreground">
-              {Math.round(progressPercentage)}% Completed
+              {isCompleted ? 'Completed' : `${Math.round(progressPercentage)}% In Progress`}
             </p>
           </div>
         </CardFooter>

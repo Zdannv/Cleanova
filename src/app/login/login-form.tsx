@@ -1,13 +1,13 @@
 'use client'
 
-import { useFormState, useFormStatus } from 'react-dom'
+import { useActionState, useEffect } from 'react'
+import { useFormStatus } from 'react-dom'
 import { login } from '@/app/auth/actions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { MessagesSquare } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect } from 'react'
 import { useToast } from '@/hooks/use-toast'
 
 function SubmitButton() {
@@ -20,7 +20,7 @@ function SubmitButton() {
 }
 
 export function LoginForm() {
-  const [state, formAction] = useFormState(login, undefined)
+  const [state, formAction] = useActionState(login, undefined)
   const { toast } = useToast()
 
   useEffect(() => {

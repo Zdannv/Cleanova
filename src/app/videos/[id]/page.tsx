@@ -50,6 +50,12 @@ export default async function VideoPage({ params }: { params: { id: string } }) 
         return redirect('/login');
     }
 
+    const { data: userProfile } = await supabase.from('users').select('is_subscribed').eq('id', user.id).single();
+
+    if (!userProfile?.is_subscribed) {
+        return redirect('/dashboard');
+    }
+
     const { video, progress } = await getVideoData(params.id, user.id);
 
     if (!video) {

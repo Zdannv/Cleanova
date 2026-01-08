@@ -11,6 +11,8 @@ export function VideoCard({ video }: { video: VideoWithProgress }) {
     ? (video.progress_seconds / video.duration_seconds) * 100
     : 0;
 
+  const isCompleted = video.is_completed || progressPercentage >= 100;
+
   const thumbnailUrl = video.thumbnail_url && video.thumbnail_url.startsWith('http') 
     ? video.thumbnail_url 
     : "https://picsum.photos/seed/placeholder/400/225";
@@ -28,7 +30,7 @@ export function VideoCard({ video }: { video: VideoWithProgress }) {
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               data-ai-hint="cleaning video"
             />
-             {video.is_completed && (
+             {isCompleted && (
                 <div className="absolute right-2 top-2">
                     <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-300 dark:border-green-700">
                         <CheckCircle2 className="mr-1 h-3 w-3" />

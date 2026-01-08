@@ -11,13 +11,17 @@ export function VideoCard({ video }: { video: VideoWithProgress }) {
     ? (video.progress_seconds / video.duration_seconds) * 100
     : 0;
 
+  const thumbnailUrl = video.thumbnail_url && video.thumbnail_url.startsWith('http') 
+    ? video.thumbnail_url 
+    : "https://picsum.photos/seed/placeholder/400/225";
+
   return (
     <Link href={`/videos/${video.id}`} className="block w-80 flex-shrink-0">
       <Card className="h-full transform transition-all hover:-translate-y-1 hover:shadow-xl overflow-hidden">
         <CardHeader className="p-0">
           <div className="relative h-40 w-full">
             <Image
-              src={video.thumbnail_url || "https://picsum.photos/seed/placeholder/400/225"}
+              src={thumbnailUrl}
               alt={video.title}
               fill
               className="object-cover"

@@ -36,15 +36,11 @@ export async function login(prevState: any, formData: FormData) {
     .single()
 
   if (profileError || !userProfile) {
-    // Sign out user if profile doesn't exist to prevent being stuck in a logged-in but no-profile state.
     await supabase.auth.signOut();
     return { error: 'Could not find user profile.' }
   }
 
-  const isSubscribed = userProfile.is_subscribed;
-
-
-  if (!isSubscribed) {
+  if (!userProfile.is_subscribed) {
     await supabase.auth.signOut();
     return { error: 'You do not have an active subscription. Please contact support.' }
   }
